@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 from app.models import Paper
+from app.sources.arxiv_client import normalize_id
 
 
 class Corpus:
@@ -21,7 +22,8 @@ class Corpus:
         return len(self.papers)
 
     def get(self, paper_id: str) -> Paper | None:
-        return self.by_id.get(paper_id.strip())
+        """Look up a paper by id, also accepting 'arXiv:' prefixes, versions and abs URLs."""
+        return self.by_id.get(normalize_id(paper_id))
 
     @classmethod
     def load(cls, path: Path) -> Corpus:

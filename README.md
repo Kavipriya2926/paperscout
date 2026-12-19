@@ -90,7 +90,7 @@ You need [uv](https://docs.astral.sh/uv/) and Node 20 or later.
 
 ```bash
 make install       # backend and frontend dependencies
-make test          # 32 backend tests, no network or API key needed
+make test          # 36 backend tests, no network or API key needed
 make corpus        # download the frozen corpus from the arXiv API (about 5 minutes)
 make eval-free     # BM25, dense and hybrid only: free
 ```

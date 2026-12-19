@@ -1,4 +1,7 @@
+import pytest
+
 from app.agent.agent import extract_citations
+from app.agent.tools import AgentState
 from app.llm.base import ToolCall, Turn
 from app.llm.scripted import ScriptedBackend
 
@@ -73,3 +76,20 @@ def test_hyde_uses_one_llm_call(make_engine):
     result = make_engine(backend).run("hyde", "cheap way to adapt a big model", k=3)
     assert result.usage.llm_calls == 1
     assert "0000.00003" in result.ranked_ids
+
+
+@pytest.mark.parametrize(
+    "typed",
+    [
+        "0000.00004v2",
+        "arxiv:0000.00004",
+        "arXiv: 0000.00004",
+        "https://arxiv.org/abs/0000.00004v1",
+    ],
+)
+def test_read_paper_accepts_common_id_forms(make_engine, typed):
+    toolbox = make_engine().agent().toolbox
+    state = AgentState(max_tool_calls=8)
+    out = toolbox.run(call("read_paper", arxiv_id=typed), state)
+    assert not out.is_error, out.content
+    assert state.read == state.seen == ["0000.00004"]

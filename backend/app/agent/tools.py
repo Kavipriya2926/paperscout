@@ -102,13 +102,13 @@ class Toolbox:
         return f"Results for {query!r}:\n" + "\n".join(lines)
 
     def _read(self, arxiv_id: str, state: AgentState) -> str:
-        pid = arxiv_id.replace("arXiv:", "").strip()
-        paper = self.corpus.get(pid)
+        paper = self.corpus.get(arxiv_id)
         if paper is None:
-            raise ValueError(f"No paper with id {pid!r} in the collection.")
-        state.mark_seen(pid)
-        if pid not in state.read:
-            state.read.append(pid)
+            raise ValueError(f"No paper with id {arxiv_id.strip()!r} in the collection.")
+        # Record the corpus id, so citations and metrics match however it was typed.
+        state.mark_seen(paper.id)
+        if paper.id not in state.read:
+            state.read.append(paper.id)
         authors = ", ".join(paper.authors[:6]) + (" et al." if len(paper.authors) > 6 else "")
         return (
             f"[arXiv:{paper.id}] {paper.title}\nAuthors: {authors}\n"

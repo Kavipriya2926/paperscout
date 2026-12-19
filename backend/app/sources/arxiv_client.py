@@ -19,11 +19,13 @@ API_URL = "https://export.arxiv.org/api/query"
 ATOM = "{http://www.w3.org/2005/Atom}"
 ARXIV = "{http://arxiv.org/schemas/atom}"
 _VERSION = re.compile(r"v\d+$")
+_PREFIX = re.compile(r"^arxiv:\s*", re.IGNORECASE)
 
 
 def normalize_id(raw: str) -> str:
-    """'http://arxiv.org/abs/1706.03762v7' -> '1706.03762'."""
+    """'http://arxiv.org/abs/1706.03762v7' or 'arXiv:1706.03762v7' -> '1706.03762'."""
     raw = raw.strip().rsplit("/abs/", 1)[-1]
+    raw = _PREFIX.sub("", raw)
     return _VERSION.sub("", raw)
 
 
