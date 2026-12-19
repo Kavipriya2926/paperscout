@@ -85,13 +85,13 @@ class DenseRetriever:
         ids_path = cache_path.with_suffix(".ids.txt") if cache_path else None
         ids = [p.id for p in self.corpus.papers]
         cached = cache_path and cache_path.exists() and ids_path and ids_path.exists()
-        if cached and ids_path.read_text().split("\n") == ids:
+        if cached and ids_path.read_text(encoding="utf-8").split("\n") == ids:
             return np.load(cache_path)
         matrix = self.embedder.embed_documents([p.text() for p in self.corpus.papers])
         if cache_path and ids_path:
             cache_path.parent.mkdir(parents=True, exist_ok=True)
             np.save(cache_path, matrix)
-            ids_path.write_text("\n".join(ids))
+            ids_path.write_text("\n".join(ids), encoding="utf-8")
         return matrix
 
     def search(self, query: str, k: int = 10) -> list[Hit]:

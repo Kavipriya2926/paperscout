@@ -36,7 +36,7 @@ START, END = "<!-- RESULTS:START -->", "<!-- RESULTS:END -->"
 
 
 def load_testset(path: Path) -> list[dict]:
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         return [json.loads(line) for line in f if line.strip()]
 
 
@@ -102,11 +102,11 @@ def build_table(summary: dict) -> str:
 def update_readme(table: str) -> None:
     if not README.exists():
         return
-    text = README.read_text()
+    text = README.read_text(encoding="utf-8")
     if START in text and END in text:
         head, rest = text.split(START, 1)
         _, tail = rest.split(END, 1)
-        README.write_text(f"{head}{START}\n{table}\n{END}{tail}")
+        README.write_text(f"{head}{START}\n{table}\n{END}{tail}", encoding="utf-8")
 
 
 def main() -> None:
@@ -140,7 +140,7 @@ def main() -> None:
     # Keep earlier results for methods not re-run, if they used the same questions.
     previous = out / "summary.json"
     if previous.exists():
-        old = json.loads(previous.read_text())
+        old = json.loads(previous.read_text(encoding="utf-8"))
         if old.get("meta", {}).get("questions") == len(items):
             summary["methods"] = {
                 m: v for m, v in old.get("methods", {}).items() if m not in methods
@@ -148,7 +148,7 @@ def main() -> None:
 
     for method in methods:
         rows = []
-        with open(out / f"{method}.jsonl", "w") as f:
+        with open(out / f"{method}.jsonl", "w", encoding="utf-8") as f:
             for n, item in enumerate(items, 1):
                 result = engine.run(method, item["question"])
                 row = score(result, item)
@@ -183,9 +183,9 @@ def main() -> None:
         sorted(summary["methods"].items(), key=lambda kv: order.get(kv[0], 99))
     )
 
-    (out / "summary.json").write_text(json.dumps(summary, indent=2))
+    (out / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     table = build_table(summary)
-    (out / "results.md").write_text(table + "\n")
+    (out / "results.md").write_text(table + "\n", encoding="utf-8")
     print("\n" + table)
     if not args.no_readme:
         update_readme(table)

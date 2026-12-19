@@ -16,10 +16,10 @@ def results() -> dict:
     path = settings.RESULTS_DIR / "summary.json"
     if not path.exists():
         raise HTTPException(404, "No results yet. Run: uv run python -m eval.run_eval")
-    return json.loads(path.read_text())
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 @router.get("/testset")
 def testset() -> list[dict]:
-    with open(settings.TESTSET_PATH) as f:
+    with open(settings.TESTSET_PATH, encoding="utf-8") as f:
         return [json.loads(line) for line in f if line.strip()]

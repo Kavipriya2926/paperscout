@@ -64,7 +64,7 @@ def main() -> None:
 
     client = ArxivClient()
     gold_ids = []
-    with open(settings.TESTSET_PATH) as f:
+    with open(settings.TESTSET_PATH, encoding="utf-8") as f:
         for line in f:
             if line.strip():
                 gold_ids.extend(json.loads(line)["gold"])
