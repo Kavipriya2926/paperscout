@@ -1,0 +1,50 @@
+"""The whole evaluation pipeline on the made-up corpus. Checks the plumbing
+(files written, table built), not how good any method is."""
+
+import json
+import sys
+
+from app.llm.base import Turn
+from app.llm.scripted import ScriptedBackend
+from eval import run_eval
+
+
+def test_pipeline_writes_results(make_engine, test_settings, monkeypatch, tmp_path):
+    def answer(_):
+        return Turn(text="Attention-only translation [arXiv:0000.00001].")
+
+    backend = ScriptedBackend([answer] * 3, completion="a made-up abstract")
+    monkeypatch.setattr(run_eval, "settings", test_settings)
+    monkeypatch.setattr(run_eval, "Engine", lambda s: make_engine(backend))
+    out = tmp_path / "results"
+    monkeypatch.setattr(sys, "argv", ["run_eval", "--out", str(out), "--no-readme"])
+    run_eval.main()
+
+    summary = json.loads((out / "summary.json").read_text())
+    assert list(summary["methods"]) == ["bm25", "dense", "hybrid", "hyde", "agent"]
+    assert summary["meta"]["questions"] == 3
+    assert summary["methods"]["bm25"]["llm_calls"] == 0
+    assert summary["methods"]["agent"]["citation_precision"] is not None
+    table = (out / "results.md").read_text()
+    assert "| agent |" in table and "Recall@5 by question type" in table
+
+
+def test_rerun_keeps_other_methods(make_engine, test_settings, monkeypatch, tmp_path):
+    monkeypatch.setattr(run_eval, "settings", test_settings)
+    monkeypatch.setattr(run_eval, "Engine", lambda s: make_engine(ScriptedBackend([])))
+    out = tmp_path / "results"
+    for methods in ("bm25,dense", "hybrid"):
+        monkeypatch.setattr(
+            sys, "argv", ["run_eval", "--out", str(out), "--no-readme", "--methods", methods]
+        )
+        run_eval.main()
+    summary = json.loads((out / "summary.json").read_text())
+    assert list(summary["methods"]) == ["bm25", "dense", "hybrid"]
+
+
+def test_readme_markers(tmp_path, monkeypatch):
+    readme = tmp_path / "README.md"
+    readme.write_text(f"intro\n{run_eval.START}\nold\n{run_eval.END}\noutro\n")
+    monkeypatch.setattr(run_eval, "README", readme)
+    run_eval.update_readme("NEW TABLE")
+    assert readme.read_text() == f"intro\n{run_eval.START}\nNEW TABLE\n{run_eval.END}\noutro\n"

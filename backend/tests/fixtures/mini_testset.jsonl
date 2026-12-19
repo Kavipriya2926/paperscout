@@ -1,0 +1,3 @@
+{"id": "t1", "type": "described", "question": "Which model translates using only attention and no recurrence?", "gold": ["0000.00001"], "must_mention": ["attention"]}
+{"id": "t2", "type": "described", "question": "How can I fine-tune a 65B model on one GPU with 4-bit weights?", "gold": ["0000.00004"], "must_mention": ["four-bit|4-bit"]}
+{"id": "t3", "type": "multi", "question": "Compare dual encoders and late interaction retrievers.", "gold": ["0000.00005", "0000.00006"], "must_mention": ["dual", "late"]}

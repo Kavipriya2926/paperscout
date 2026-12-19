@@ -1,0 +1,39 @@
+[project]
+name = "paperscout-backend"
+version = "0.1.0"
+description = "PaperScout: an agentic arXiv research assistant with a measured retrieval benchmark"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi[standard]>=0.115",
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+    "httpx>=0.27",
+    "numpy>=1.26",
+    "rank-bm25>=0.2.2",
+    "anthropic>=2.22",
+    # Dense embeddings run locally with ONNX (no GPU, no PyTorch needed).
+    "fastembed>=0.4",
+]
+
+[project.scripts]
+paperscout = "app.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["SIM905"]  # word lists read better as one string

@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Frontend
+node_modules/
+dist/
+
+# Secrets
+.env
+
+# Large generated files (rebuild with `make corpus`; the first eval run makes the embeddings)
+backend/data/embeddings.npy
+backend/data/embeddings.ids.txt

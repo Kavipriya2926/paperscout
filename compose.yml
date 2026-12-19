@@ -1,0 +1,25 @@
+# docker compose up --build   then open http://localhost:8080
+services:
+  backend:
+    build: ./backend
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      FRONTEND_HOST: http://localhost:8080
+    volumes:
+      - ./backend/data:/app/data
+      - ./backend/eval/results:/app/eval/results
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health')"]
+      interval: 10s
+      retries: 5
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
